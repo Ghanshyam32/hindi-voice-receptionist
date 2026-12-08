@@ -1,0 +1,4 @@
+- Kavya and ashutosh is perfect to use right now.
+- Dates and time are fine
+- phone's audio is also working fine
+- some names gets wrong, usual names are fine. to solve this agent will say name again.
