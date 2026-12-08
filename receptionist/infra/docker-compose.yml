@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: receptionist-db
+    environment:
+      POSTGRES_DB: receptionist
+      POSTGRES_USER: receptionist
+      POSTGRES_PASSWORD: receptionist
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
+
+
+#image: postgres:16 → use the official PostgreSQL version 16
+#environment → creates a database called receptionist with that username and password (fine for local development)
+#ports: "5432:5432" → your laptop's port 5432 connects to the database inside Docker
+#volumes → saves the data, so it isn't lost when you restart Docker

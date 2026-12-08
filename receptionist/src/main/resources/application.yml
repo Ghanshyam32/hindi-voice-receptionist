@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: receptionist
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/receptionist
+    username: receptionist
+    password: receptionist
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  flyway:
+    enabled: true
+
+server:
+  port: 8080
