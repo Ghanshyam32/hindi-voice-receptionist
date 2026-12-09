@@ -33,6 +33,9 @@ public class CatalogService {
 
     @Transactional(readOnly = true)
     public List<ServiceItemResponse> list(UUID businessId) {
+        if (!businesses.existsById(businessId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Business not found");
+        }
         return serviceItems.findByBusinessIdAndActiveTrueOrderByNameAsc(businessId)
                 .stream()
                 .map(ServiceItemResponse::from)
