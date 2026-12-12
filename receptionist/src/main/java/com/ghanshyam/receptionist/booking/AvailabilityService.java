@@ -27,13 +27,15 @@ public class AvailabilityService {
     private final BusinessRepository businesses;
     private final ServiceItemRepository serviceItems;
     private final WorkingHoursRepository workingHours;
+    private final AppointmentRepository appointments;
 
     public AvailabilityService(BusinessRepository businesses,
                                ServiceItemRepository serviceItems,
-                               WorkingHoursRepository workingHours) {
+                               WorkingHoursRepository workingHours, AppointmentRepository appointments) {
         this.businesses = businesses;
         this.serviceItems = serviceItems;
         this.workingHours = workingHours;
+        this.appointments = appointments;
     }
 
     @Transactional(readOnly = true)
@@ -71,12 +73,31 @@ public class AvailabilityService {
                 windows, service.getDurationMin(), STEP_MIN, earliestStart);
 
         // 5. Turn "10:00 on that date in Asia/Kolkata" into full date-time values
-        return starts.stream()
+//        return starts.stream()
+//                .map(start -> {
+//                    ZonedDateTime from = date.atTime(start).atZone(zone);
+//                    ZonedDateTime to = from.plusMinutes(service.getDurationMin());
+//                    return new SlotResponse(from.toOffsetDateTime(), to.toOffsetDateTime());
+//                })
+//                .toList();
+        // 5. Turn start times into full date-time slots
+        List<SlotResponse> slots = starts.stream()
                 .map(start -> {
                     ZonedDateTime from = date.atTime(start).atZone(zone);
                     ZonedDateTime to = from.plusMinutes(service.getDurationMin());
                     return new SlotResponse(from.toOffsetDateTime(), to.toOffsetDateTime());
                 })
+                .toList();
+
+        // 6. Load this day's bookings and remove any slot that overlaps one
+        ZonedDateTime dayStart = date.atStartOfDay(zone);
+        List<Appointment> booked = appointments.findOverlapping(
+                businessId, AppointmentStatus.BOOKED,
+                dayStart.toOffsetDateTime(), dayStart.plusDays(1).toOffsetDateTime());
+
+        return slots.stream()
+                .filter(slot -> booked.stream().noneMatch(a ->
+                        a.getStartsAt().isBefore(slot.end()) && slot.start().isBefore(a.getEndsAt())))
                 .toList();
     }
 
