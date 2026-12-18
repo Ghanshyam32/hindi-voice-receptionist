@@ -1,6 +1,7 @@
 package com.ghanshyam.receptionist.booking;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -112,5 +113,14 @@ public class BookingService {
 
     private ResponseStatusException conflict(String message) {
         return new ResponseStatusException(HttpStatus.CONFLICT, message);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AppointmentResponse> upcomingByPhone(UUID businessId, String phone) {
+        return appointments.findUpcomingByPhone(
+                        businessId, phone.trim(), AppointmentStatus.BOOKED, OffsetDateTime.now())
+                .stream()
+                .map(AppointmentResponse::from)
+                .toList();
     }
 }

@@ -23,4 +23,17 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
                                       @Param("status") AppointmentStatus status,
                                       @Param("from") OffsetDateTime from,
                                       @Param("to") OffsetDateTime to);
+
+    @Query("""
+            select a from Appointment a
+            where a.business.id = :businessId
+              and a.customer.phone = :phone
+              and a.status = :status
+              and a.startsAt > :now
+            order by a.startsAt
+            """)
+    List<Appointment> findUpcomingByPhone(@Param("businessId") UUID businessId,
+                                          @Param("phone") String phone,
+                                          @Param("status") AppointmentStatus status,
+                                          @Param("now") OffsetDateTime now);
 }
