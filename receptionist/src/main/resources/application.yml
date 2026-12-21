@@ -23,3 +23,11 @@ server:
     
 agent:
   api-key: ${AGENT_API_KEY:dev-agent-key-change-me}
+
+whatsapp:
+  enabled: true
+  api-version: v25.0
+  phone-number-id: "1486403951229864"
+  access-token: ${WA_ACCESS_TOKEN:}
+  template-name: appointment_confirmation_hi
+  template-language: hi

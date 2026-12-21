@@ -7,6 +7,8 @@ import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import com.ghanshyam.receptionist.notify.AppointmentBookedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -26,17 +28,19 @@ public class BookingService {
     private final CustomerRepository customers;
     private final AppointmentRepository appointments;
     private final AvailabilityService availability;
+    private final ApplicationEventPublisher events;
 
     public BookingService(BusinessRepository businesses,
                           ServiceItemRepository serviceItems,
                           CustomerRepository customers,
                           AppointmentRepository appointments,
-                          AvailabilityService availability) {
+                          AvailabilityService availability, ApplicationEventPublisher events) {
         this.businesses = businesses;
         this.serviceItems = serviceItems;
         this.customers = customers;
         this.appointments = appointments;
         this.availability = availability;
+        this.events = events;
     }
 
     @Transactional
@@ -78,6 +82,14 @@ public class BookingService {
         } catch (DataIntegrityViolationException e) {
             throw conflict("SLOT_TAKEN: this time was just booked by someone else");
         }
+        // Announce the booking. The WhatsApp message is sent only after this transaction commits.
+        events.publishEvent(new AppointmentBookedEvent(
+                customer.getName(),
+                customer.getPhone(),
+                business.getName(),
+                service.getNameHi() != null ? service.getNameHi() : service.getName(),
+                appointment.getStartsAt(),
+                business.getTimezone()));
 
         return AppointmentResponse.from(appointment);
     }
