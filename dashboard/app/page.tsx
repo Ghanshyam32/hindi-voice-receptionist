@@ -1,0 +1,99 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { getAppointments } from "@/lib/api";
+import { Appointment } from "@/lib/types";
+
+function toDateString(d: Date): string {
+  return d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
+
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString("en-IN", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Kolkata",
+  });
+}
+
+export default function TodayPage() {
+  const [date, setDate] = useState(""); // CHANGED: start with no date
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // CHANGED: set today's date after the page opens in the browser
+  useEffect(() => {
+    setDate(toDateString(new Date()));
+  }, []);
+
+  useEffect(() => {
+    if (!date) return; // CHANGED: wait until the date is set
+    setLoading(true);
+    setError(null);
+    getAppointments(date)
+      .then(setAppointments)
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
+  }, [date]);
+
+  function shiftDay(days: number) {
+    const d = new Date(date + "T00:00:00+05:30");
+    d.setDate(d.getDate() + days);
+    setDate(toDateString(d));
+  }
+
+  return (
+    <main className="mx-auto max-w-md p-4">
+      <h1 className="text-2xl font-bold">Sharma Clinic</h1>
+      <p className="mb-4 text-gray-500">Appointments</p>
+
+      <div className="mb-4 flex items-center justify-between rounded-xl bg-gray-100 p-2 text-gray-900">
+        <button
+          onClick={() => shiftDay(-1)}
+          className="rounded-lg px-3 py-1 text-xl"
+        >
+          ‹
+        </button>
+        <input
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          className="bg-transparent text-center font-medium"
+        />
+        <button
+          onClick={() => shiftDay(1)}
+          className="rounded-lg px-3 py-1 text-xl"
+        >
+          ›
+        </button>
+      </div>
+
+      {loading && <p className="text-gray-500">Loading…</p>}
+      {error && <p className="text-red-600">{error}</p>}
+      {!loading && !error && appointments.length === 0 && (
+        <p className="text-gray-500">No appointments for this day.</p>
+      )}
+
+      <ul className="space-y-3">
+        {appointments.map((a) => (
+          <li key={a.id} className="rounded-xl border p-4 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-lg font-semibold">
+                {formatTime(a.startsAt)}
+              </span>
+              <span className="text-sm text-gray-500">{a.serviceName}</span>
+            </div>
+            <p className="mt-1 font-medium">{a.customerName}</p>
+            <a
+              href={`tel:${a.customerPhone}`}
+              className="text-sm text-blue-600"
+            >
+              {a.customerPhone}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}
