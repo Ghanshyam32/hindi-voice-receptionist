@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getAppointments } from "@/lib/api";
+// import { getAppointments } from "@/lib/api";
 import { Appointment } from "@/lib/types";
+import { getAppointments, cancelAppointment } from "@/lib/api";
 
 function toDateString(d: Date): string {
   return d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -41,6 +42,21 @@ export default function TodayPage() {
     const d = new Date(date + "T00:00:00+05:30");
     d.setDate(d.getDate() + days);
     setDate(toDateString(d));
+  }
+  async function handleCancel(a: Appointment) {
+    // Ask first, since cancelling can't be undone from here
+    const ok = window.confirm(
+      `Cancel ${a.customerName}'s appointment at ${formatTime(a.startsAt)}?`,
+    );
+    if (!ok) return;
+
+    try {
+      await cancelAppointment(a.id);
+      // Remove it from the list on screen (the list only shows BOOKED ones)
+      setAppointments((list) => list.filter((x) => x.id !== a.id));
+    } catch (e) {
+      alert((e as Error).message);
+    }
   }
 
   return (
@@ -91,6 +107,12 @@ export default function TodayPage() {
             >
               {a.customerPhone}
             </a>
+            <button
+              onClick={() => handleCancel(a)}
+              className="mt-3 w-full rounded-lg border border-red-300 py-2 text-sm text-red-600"
+            >
+              Cancel appointment
+            </button>
           </li>
         ))}
       </ul>

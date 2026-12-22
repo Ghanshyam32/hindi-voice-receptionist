@@ -13,3 +13,16 @@ export async function getAppointments(date: string): Promise<Appointment[]> {
   }
   return res.json();
 }
+
+export async function cancelAppointment(
+  appointmentId: string,
+): Promise<Appointment> {
+  const res = await fetch(
+    `${API}/api/businesses/${BUSINESS_ID}/appointments/${appointmentId}/cancel`,
+    { method: "POST" },
+  );
+  if (!res.ok) {
+    throw new Error(`Failed to cancel (${res.status})`);
+  }
+  return res.json();
+}
