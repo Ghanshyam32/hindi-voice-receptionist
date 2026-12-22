@@ -22,6 +22,7 @@ export default function TodayPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [now, setNow] = useState<number | null>(null);
 
   // CHANGED: set today's date after the page opens in the browser
   useEffect(() => {
@@ -33,7 +34,10 @@ export default function TodayPage() {
     setLoading(true);
     setError(null);
     getAppointments(date)
-      .then(setAppointments)
+      .then((list) => {
+        setAppointments(list);
+        setNow(Date.now()); // ✅ inside useEffect: allowed
+      })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }, [date]);
@@ -58,6 +62,15 @@ export default function TodayPage() {
       alert((e as Error).message);
     }
   }
+
+  // ---- Numbers for the stats cards, calculated from the list we already have ----
+  // const now = Date.now();
+  // ---- Numbers for the stats cards ----
+  const upcoming =
+    now === null
+      ? []
+      : appointments.filter((a) => new Date(a.startsAt).getTime() > now);
+  const next = upcoming[0]; // the list is already sorted by time, so the first one is the next one
 
   return (
     <main className="mx-auto max-w-md p-4">
@@ -84,6 +97,22 @@ export default function TodayPage() {
           ›
         </button>
       </div>
+
+      {/* Stats cards */}
+      {!loading && !error && (
+        <div className="mb-4 grid grid-cols-2 gap-3">
+          <div className="rounded-xl border p-3">
+            <p className="text-sm text-gray-500">Bookings</p>
+            <p className="text-2xl font-bold">{appointments.length}</p>
+          </div>
+          <div className="rounded-xl border p-3">
+            <p className="text-sm text-gray-500">Next</p>
+            <p className="text-2xl font-bold">
+              {next ? formatTime(next.startsAt) : "—"}
+            </p>
+          </div>
+        </div>
+      )}
 
       {loading && <p className="text-gray-500">Loading…</p>}
       {error && <p className="text-red-600">{error}</p>}
