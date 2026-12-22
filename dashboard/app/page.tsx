@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 // import { getAppointments } from "@/lib/api";
 import { Appointment } from "@/lib/types";
 import { getAppointments, cancelAppointment } from "@/lib/api";
+import Link from "next/link";
 
 function toDateString(d: Date): string {
   return d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -74,7 +75,12 @@ export default function TodayPage() {
 
   return (
     <main className="mx-auto max-w-md p-4">
-      <h1 className="text-2xl font-bold">Sharma Clinic</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Sharma Clinic</h1>
+        <Link href="/settings" className="text-sm text-blue-600">
+          Settings
+        </Link>
+      </div>
       <p className="mb-4 text-gray-500">Appointments</p>
 
       <div className="mb-4 flex items-center justify-between rounded-xl bg-gray-100 p-2 text-gray-900">

@@ -8,3 +8,17 @@ export type Appointment = {
   endsAt: string;
   status: "BOOKED" | "CANCELLED" | "COMPLETED" | "NO_SHOW";
 };
+
+export type ServiceItem = {
+  id: string;
+  name: string;
+  nameHi: string | null;
+  durationMin: number;
+  priceInr: number;
+};
+
+export type WorkingHoursSlot = {
+  dayOfWeek: string; // "MONDAY"
+  openTime: string; // "10:00:00"
+  closeTime: string;
+};
