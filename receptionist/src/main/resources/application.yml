@@ -15,12 +15,16 @@ spring:
   flyway:
     enabled: true
 
+jwt:
+  secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+  expiry-days: 7
+
 server:
   port: 8080
   error:
     include-message: always
     include-binding-errors: always
-    
+
 agent:
   api-key: ${AGENT_API_KEY:dev-agent-key-change-me}
 

@@ -12,5 +12,8 @@ public class CorsConfig implements WebMvcConfigurer {
         registry.addMapping("/api/**")                       // only the dashboard API, not /agent/**
                 .allowedOrigins("http://localhost:3000")     // the dashboard's address
                 .allowedMethods("GET", "POST", "PUT", "DELETE");
+        registry.addMapping("/auth/**")
+                .allowedOrigins("http://localhost:3000")
+                .allowedMethods("POST");
     }
 }
