@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { Appointment } from "@/lib/types";
 import { getAppointments, cancelAppointment } from "@/lib/api";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { getSession, clearSession } from "@/lib/auth";
 
 function toDateString(d: Date): string {
   return d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -24,11 +26,20 @@ export default function TodayPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState<number | null>(null);
+  const router = useRouter();
+  const [businessName, setBusinessName] = useState("");
 
   // CHANGED: set today's date after the page opens in the browser
+  // Runs once in the browser: check login, then set today's date
   useEffect(() => {
+    const session = getSession();
+    if (!session) {
+      router.replace("/login"); // not logged in → go to login
+      return;
+    }
+    setBusinessName(session.businessName);
     setDate(toDateString(new Date()));
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (!date) return; // CHANGED: wait until the date is set
@@ -64,6 +75,11 @@ export default function TodayPage() {
     }
   }
 
+  function logout() {
+    clearSession();
+    router.replace("/login");
+  }
+
   // ---- Numbers for the stats cards, calculated from the list we already have ----
   // const now = Date.now();
   // ---- Numbers for the stats cards ----
@@ -76,10 +92,15 @@ export default function TodayPage() {
   return (
     <main className="mx-auto max-w-md p-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Sharma Clinic</h1>
-        <Link href="/settings" className="text-sm text-blue-600">
-          Settings
-        </Link>
+        <h1 className="text-2xl font-bold">{businessName}</h1>
+        <div className="flex gap-3 text-sm">
+          <Link href="/settings" className="text-blue-600">
+            Settings
+          </Link>
+          <button onClick={logout} className="text-gray-500">
+            Log out
+          </button>
+        </div>
       </div>
       <p className="mb-4 text-gray-500">Appointments</p>
 
